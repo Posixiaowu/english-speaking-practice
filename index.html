@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语口语练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .mode-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .sentence-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .chinese-sentence {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .english-sentence {
+            font-size: 1.2rem;
+            color: #555;
+            line-height: 2;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .word.visible {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .word.hidden {
+            background: #ddd;
+            color: transparent;
+            cursor: pointer;
+            min-width: 60px;
+            user-select: none;
+        }
+
+        .word.hidden:hover {
+            background: #ccc;
+        }
+
+        .word.hidden.revealed {
+            color: #1976d2;
+            background: #e3f2fd;
+        }
+
+        .input-blank {
+            display: inline-block;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            padding: 5px 10px;
+            min-width: 80px;
+            text-align: center;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-blank:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .input-blank.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .input-blank.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .progress {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .hint {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .chinese-sentence {
+                font-size: 1.1rem;
+            }
+
+            .english-sentence {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 英语口语练习</h1>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="keywords">关键词挖空</button>
+            <button class="mode-btn" data-mode="partial">部分挖空</button>
+            <button class="mode-btn" data-mode="full">全部挖空</button>
+            <button class="mode-btn" data-mode="hidden">隐藏答案</button>
+        </div>
+
+        <div class="sentence-card">
+            <div class="chinese-sentence" id="chineseSentence"></div>
+            <div class="english-sentence" id="englishSentence"></div>
+        </div>
+
+        <div class="hint" id="hint"></div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="showAnswerBtn">显示答案</button>
+            <button class="btn btn-success" id="checkBtn">检查答案</button>
+            <button class="btn btn-primary" id="nextBtn">下一句</button>
+        </div>
+
+        <div class="progress">
+            进度: <span id="currentIndex">1</span> / <span id="totalCount">0</span>
+        </div>
+    </div>
+
+    <script>
+        // 句子库
+        const sentences = [
+            {
+                chinese: "我今天感觉很好。",
+                english: "I feel great today.",
+                keywords: ["feel", "great"]
+            },
+            {
+                chinese: "你能帮我一个忙吗？",
+                english: "Can you do me a favor?",
+                keywords: ["favor"]
+            },
+            {
+                chinese: "我期待着见到你。",
+                english: "I'm looking forward to seeing you.",
+                keywords: ["looking forward to"]
+            },
+            {
+                chinese: "这取决于天气。",
+                english: "It depends on the weather.",
+                keywords: ["depends on"]
+            },
+            {
+                chinese: "我同意你的观点。",
+                english: "I agree with you.",
+                keywords: ["agree with"]
+            },
+            {
+                chinese: "请保重。",
+                english: "Please take care.",
+                keywords: ["take care"]
+            },
+            {
+                chinese: "我正在考虑换工作。",
+                english: "I'm thinking about changing my job.",
+                keywords: ["thinking about"]
+            },
+            {
+                chinese: "我们得赶紧点了。",
+                english: "We need to hurry up.",
+                keywords: ["hurry up"]
+            },
+            {
+                chinese: "别放弃，你可以的！",
+                english: "Don't give up, you can do it!",
+                keywords: ["give up"]
+            },
+            {
+                chinese: "我受不了这个噪音了。",
+                english: "I can't stand this noise anymore.",
+                keywords: ["can't stand"]
+            },
+            {
+                chinese: "我们顺便去趟超市吧。",
+                english: "Let's stop by the supermarket.",
+                keywords: ["stop by"]
+            },
+            {
+                chinese: "我终于搞定了这个问题。",
+                english: "I finally figured out this problem.",
+                keywords: ["figured out"]
+            },
+            {
+                chinese: "请把音乐关小点。",
+                english: "Please turn down the music.",
+                keywords: ["turn down"]
+            },
+            {
+                chinese: "我需要振作起来。",
+                english: "I need to cheer up.",
+                keywords: ["cheer up"]
+            },
+            {
+                chinese: "我们今晚出去吃饭吧。",
+                english: "Let's eat out tonight.",
+                keywords: ["eat out"]
+            },
+            {
+                chinese: "我正在努力学英语。",
+                english: "I'm working hard on my English.",
+                keywords: ["working hard on"]
+            },
+            {
+                chinese: "请稍等一下。",
+                english: "Please hold on a moment.",
+                keywords: ["hold on"]
+            },
+            {
+                chinese: "我得赶上公交车。",
+                english: "I have to catch the bus.",
+                keywords: ["catch"]
+            },
+            {
+                chinese: "你能把那个递给我吗？",
+                english: "Can you pass me that?",
+                keywords: ["pass"]
+            },
+            {
+                chinese: "我偶然遇见了一个老朋友。",
+                english: "I ran into an old friend.",
+                keywords: ["ran into"]
+            }
+        ];
+
+        let currentIndex = 0;
+        let currentMode = 'keywords';
+        let answersRevealed = false;
+
+        // DOM 元素
+        const chineseSentenceEl = document.getElementById('chineseSentence');
+        const englishSentenceEl = document.getElementById('englishSentence');
+        const currentIndexEl = document.getElementById('currentIndex');
+        const totalCountEl = document.getElementById('totalCount');
+        const hintEl = document.getElementById('hint');
+        const showAnswerBtn = document.getElementById('showAnswerBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        // 初始化
+        function init() {
+            totalCountEl.textContent = sentences.length;
+            shuffleSentences();
+            loadSentence();
+            setupEventListeners();
+        }
+
+        // 随机打乱句子顺序
+        function shuffleSentences() {
+            for (let i = sentences.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [sentences[i], sentences[j]] = [sentences[j], sentences[i]];
+            }
+        }
+
+        // 加载当前句子
+        function loadSentence() {
+            const sentence = sentences[currentIndex];
+            chineseSentenceEl.textContent = sentence.chinese;
+            answersRevealed = false;
+            renderEnglishSentence(sentence);
+            updateHint();
+            
+            showAnswerBtn.textContent = '显示答案';
+            showAnswerBtn.classList.remove('btn-success');
+            showAnswerBtn.classList.add('btn-secondary');
+        }
+
+        // 根据模式渲染英文句子
+        function renderEnglishSentence(sentence) {
+            englishSentenceEl.innerHTML = '';
+            const words = sentence.english.split(' ');
+            
+            words.forEach((word, index) => {
+                const cleanWord = word.replace(/[.,!?;:]$/, '').toLowerCase();
+                const isKeyword = sentence.keywords.some(kw => 
+                    cleanWord === kw.toLowerCase() || 
+                    word.toLowerCase().includes(kw.toLowerCase())
+                );
+                
+                const span = document.createElement('span');
+                
+                switch(currentMode) {
+                    case 'keywords':
+                        if (isKeyword) {
+                            span.className = 'word hidden';
+                            span.textContent = word;
+                            span.dataset.answer = word;
+                            span.addEventListener('click', () => revealWord(span));
+                        } else {
+                            span.className = 'word visible';
+                            span.textContent = word;
+                        }
+                        break;
+                        
+                    case 'partial':
+                        // 随机挖空约50%的单词
+                        if (Math.random() < 0.5) {
+                            span.innerHTML = `<input type="text" class="input-blank" data-answer="${word}" placeholder="?">`;
+                        } else {
+                            span.className = 'word visible';
+                            span.textContent = word;
+                        }
+                        break;
+                        
+                    case 'full':
+                        span.innerHTML = `<input type="text" class="input-blank" data-answer="${word}" placeholder="?">`;
+                        break;
+                        
+                    case 'hidden':
+                        span.className = 'word hidden';
+                        span.textContent = word;
+                        span.dataset.answer = word;
+                        span.addEventListener('click', () => revealWord(span));
+                        break;
+                }
+                
+                englishSentenceEl.appendChild(span);
+                
+                // 添加空格
+                if (index < words.length - 1) {
+                    englishSentenceEl.appendChild(document.createTextNode(' '));
+                }
+            });
+        }
+
+        // 显示单个单词
+        function revealWord(element) {
+            element.classList.add('revealed');
+        }
+
+        // 显示/隐藏所有答案
+        function toggleAllAnswers() {
+            if (answersRevealed) {
+                // 隐藏答案，重新加载
+                loadSentence();
+            } else {
+                // 显示所有答案
+                const hiddenWords = englishSentenceEl.querySelectorAll('.word.hidden');
+                hiddenWords.forEach(word => word.classList.add('revealed'));
+                
+                const inputs = englishSentenceEl.querySelectorAll('.input-blank');
+                inputs.forEach(input => {
+                    input.value = input.dataset.answer;
+                    input.classList.add('correct');
+                    input.disabled = true;
+                });
+                
+                answersRevealed = true;
+                showAnswerBtn.textContent = '隐藏答案';
+                showAnswerBtn.classList.remove('btn-secondary');
+                showAnswerBtn.classList.add('btn-success');
+            }
+        }
+
+        // 检查答案
+        function checkAnswers() {
+            const inputs = englishSentenceEl.querySelectorAll('.input-blank');
+            let allCorrect = true;
+            
+            inputs.forEach(input => {
+                const userAnswer = input.value.trim().toLowerCase();
+                const correctAnswer = input.dataset.answer.toLowerCase();
+                
+                if (userAnswer === correctAnswer) {
+                    input.classList.add('correct');
+                    input.classList.remove('incorrect');
+                } else {
+                    input.classList.add('incorrect');
+                    input.classList.remove('correct');
+                    allCorrect = false;
+                }
+            });
+            
+            if (allCorrect && inputs.length > 0) {
+                hintEl.textContent = '✅ 太棒了！全部正确！';
+                hintEl.style.color = '#4caf50';
+            } else if (inputs.length > 0) {
+                hintEl.textContent = '❌ 还有错误，请再试一次或点击显示答案';
+                hintEl.style.color = '#f44336';
+            }
+        }
+
+        // 更新提示文字
+        function updateHint() {
+            switch(currentMode) {
+                case 'keywords':
+                    hintEl.textContent = '💡 点击灰色方块显示关键词';
+                    hintEl.style.color = '#888';
+                    break;
+                case 'partial':
+                    hintEl.textContent = '💡 在输入框中填写缺失的单词';
+                    hintEl.style.color = '#888';
+                    break;
+                case 'full':
+                    hintEl.textContent = '💡 尝试写出完整的句子';
+                    hintEl.style.color = '#888';
+                    break;
+                case 'hidden':
+                    hintEl.textContent = '💡 点击灰色方块显示单词';
+                    hintEl.style.color = '#888';
+                    break;
+            }
+        }
+
+        // 下一句
+        function nextSentence() {
+            currentIndex = (currentIndex + 1) % sentences.length;
+            currentIndexEl.textContent = currentIndex + 1;
+            loadSentence();
+        }
+
+        // 设置事件监听
+        function setupEventListeners() {
+            // 模式切换
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentMode = btn.dataset.mode;
+                    loadSentence();
+                });
+            });
+            
+            // 按钮事件
+            showAnswerBtn.addEventListener('click', toggleAllAnswers);
+            checkBtn.addEventListener('click', checkAnswers);
+            nextBtn.addEventListener('click', nextSentence);
+            
+            // 键盘事件
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    if (currentMode === 'partial' || currentMode === 'full') {
+                        checkAnswers();
+                    } else {
+                        nextSentence();
+                    }
+                }
+            });
+        }
+
+        // 启动应用
+        init();
+    </script>
+</body>
+</html>

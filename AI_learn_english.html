@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语口语练习 - 豆包AI生成</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+        .container{background:#fff;border-radius:20px;padding:40px;max-width:900px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+        h1{text-align:center;color:#333;margin-bottom:5px;font-size:2rem}
+        .subtitle{text-align:center;color:#888;font-size:14px;margin-bottom:25px}
+        .section-title{font-size:12px;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;text-align:center}
+        .api-config{background:#f8f9fa;border-radius:15px;padding:25px;margin-bottom:25px;border:2px dashed #ddd}
+        .api-config-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+        .api-config h3{font-size:14px;color:#666;display:flex;align-items:center;gap:8px}
+        .api-config h3 span{background:#ff6b6b;color:#fff;padding:2px 8px;border-radius:10px;font-size:11px}
+        .toggle-btn{background:none;border:none;cursor:pointer;font-size:20px;color:#666;transition:transform .3s}
+        .toggle-btn.open{transform:rotate(180deg)}
+        .api-form{display:none}
+        .api-form.show{display:block}
+        .form-group{margin-bottom:15px}
+        .form-group label{display:block;font-size:13px;color:#666;margin-bottom:5px}
+        .form-group input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font-size:14px;transition:border-color .3s}
+        .form-group input:focus{outline:none;border-color:#667eea}
+        .form-group small{font-size:11px;color:#999;display:block;margin-top:5px}
+        .api-status{display:flex;align-items:center;gap:8px;margin-top:15px;padding:10px;border-radius:8px;font-size:13px}
+        .api-status.success{background:#e8f5e9;color:#4caf50}
+        .api-status.warning{background:#fff8e1;color:#ff9800}
+        .difficulty-selector,.mode-selector{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+        .difficulty-btn{padding:10px 25px;border:2px solid #667eea;background:#fff;color:#667eea;border-radius:25px;cursor:pointer;transition:all .3s;font-size:14px;font-weight:500}
+        .difficulty-btn:hover{background:#667eea;color:#fff;transform:translateY(-2px)}
+        .difficulty-btn.active{background:#667eea;color:#fff}
+        .mode-btn{padding:8px 18px;border:2px solid #ddd;background:#fff;color:#666;border-radius:20px;cursor:pointer;transition:all .3s;font-size:13px}
+        .mode-btn:hover{border-color:#667eea;color:#667eea}
+        .mode-btn.active{background:#667eea;color:#fff;border-color:#667eea}
+        .sentence-card{background:#f8f9fa;border-radius:15px;padding:30px;margin-bottom:20px;min-height:200px;position:relative}
+        .chinese-sentence{font-size:1.4rem;color:#333;margin-bottom:25px;text-align:center;font-weight:500;line-height:1.6}
+        .english-sentence{font-size:1.2rem;color:#555;line-height:2.2;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+        .word{display:inline-block;padding:4px 8px;border-radius:5px;transition:all .3s}
+        .word.visible{background:#e3f2fd;color:#1976d2}
+        .word.hidden{background:#ddd;color:transparent;cursor:pointer;min-width:50px;user-select:none}
+        .word.hidden:hover{background:#ccc}
+        .word.hidden.revealed{color:#1976d2;background:#e3f2fd}
+        .input-blank{display:inline-block;border:2px solid #667eea;border-radius:5px;padding:4px 8px;min-width:70px;text-align:center;font-size:1rem;outline:none;transition:all .3s}
+        .input-blank:focus{border-color:#764ba2;box-shadow:0 0 0 3px rgba(102,126,234,.2)}
+        .input-blank.correct{border-color:#4caf50;background:#e8f5e9}
+        .input-blank.incorrect{border-color:#f44336;background:#ffebee}
+        .controls{display:flex;justify-content:center;gap:12px;margin-top:25px;flex-wrap:wrap}
+        .btn{padding:12px 28px;border:none;border-radius:25px;font-size:15px;cursor:pointer;transition:all .3s;font-weight:500}
+        .btn-primary{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(102,126,234,.4)}
+        .btn-secondary{background:#f0f0f0;color:#333}
+        .btn-secondary:hover{background:#e0e0e0}
+        .btn-success{background:#4caf50;color:#fff}
+        .btn-success:hover{background:#45a049}
+        .progress{text-align:center;margin-top:20px;color:#666;font-size:14px}
+        .hint{text-align:center;color:#888;font-size:14px;margin-top:15px;font-style:italic;min-height:20px}
+        .cache-badge{position:absolute;top:10px;right:15px;font-size:11px;padding:3px 10px;border-radius:12px;background:#e8f5e9;color:#4caf50}
+        .setup-guide{background:#fff;border-radius:8px;padding:15px;margin-top:15px;border:1px solid #eee}
+        .setup-guide ol{margin:0;padding-left:20px;font-size:13px;color:#666;line-height:1.8}
+        .setup-guide a{color:#667eea;text-decoration:none}
+        .setup-guide a:hover{text-decoration:underline}
+        @media(max-width:600px){.container{padding:20px}h1{font-size:1.5rem}.chinese-sentence{font-size:1.2rem}.english-sentence{font-size:1rem}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 英语口语练习</h1>
+        <p class="subtitle">豆包AI · 批量缓存 · 秒出体验</p>
+
+        <div class="api-config">
+            <div class="api-config-header">
+                <h3>🤖 豆包API 配置 <span>免费</span></h3>
+                <button class="toggle-btn" id="toggleBtn">▼</button>
+            </div>
+            <div class="api-form" id="apiForm">
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="apiKey" placeholder="输入你的豆包 API Key">
+                    <small>在 <a href="https://console.volcengine.com/ark" target="_blank">火山方舟控制台</a> 创建</small>
+                </div>
+                <div class="form-group">
+                    <label>接入点 ID (Endpoint ID)</label>
+                    <input type="text" id="endpointId" placeholder="如 ep-2024xxxx">
+                    <small>创建推理接入点后获取</small>
+                </div>
+                <div class="form-group">
+                    <label>Base URL</label>
+                    <input type="text" id="baseUrl" placeholder="留空使用默认值">
+                    <small>默认: https://ark.cn-beijing.volces.com/api/v3</small>
+                </div>
+                <button class="btn btn-primary" id="saveConfigBtn" style="width:100%;margin-top:10px">保存配置</button>
+                <div class="api-status warning" id="apiStatus">⚠️ 请先配置豆包API</div>
+                <div class="setup-guide">
+                    <strong>📖 配置指南：</strong>
+                    <ol>
+                        <li>访问 <a href="https://console.volcengine.com/ark" target="_blank">火山方舟控制台</a> 注册/登录</li>
+                        <li>开通「Doubao-pro-4k」模型服务（免费50万token）</li>
+                        <li>创建推理接入点，获得 Endpoint ID</li>
+                        <li>在「API Key」菜单创建密钥</li>
+                        <li>复制粘贴到这里并保存</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">选择难度</div>
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" data-difficulty="short">短句</button>
+            <button class="difficulty-btn" data-difficulty="medium">中句</button>
+            <button class="difficulty-btn" data-difficulty="long">长句</button>
+        </div>
+
+        <div class="section-title">练习模式</div>
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="keywords">关键词挖空</button>
+            <button class="mode-btn" data-mode="partial">部分挖空</button>
+            <button class="mode-btn" data-mode="full">全部挖空</button>
+            <button class="mode-btn" data-mode="hidden">隐藏答案</button>
+        </div>
+
+        <div class="sentence-card">
+            <div class="cache-badge" id="cacheBadge">缓存: 0</div>
+            <div class="chinese-sentence" id="chineseSentence">准备就绪，点击下方按钮开始</div>
+            <div class="english-sentence" id="englishSentence"></div>
+        </div>
+
+        <div class="hint" id="hint">💡 点击「下一句」开始练习</div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" id="showAnswerBtn">显示答案</button>
+            <button class="btn btn-success" id="checkBtn">检查答案</button>
+            <button class="btn btn-primary" id="nextBtn">下一句 →</button>
+        </div>
+
+        <div class="progress">
+            已练习: <span id="practiceCount">0</span> 句 | API调用: <span id="apiCallCount">0</span> 次 | 难度: <span id="currentDifficulty">短句</span>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ============ 配置常量 ============
+        const DEFAULT_BASE_URL = 'https://ark.cn-beijing.volces.com/api/v3';
+        const BATCH_SIZE = 30;          // 每次API调用批量生成的句子数
+        const REFILL_THRESHOLD = 10;    // 缓存低于此数量时触发后台补充
+        const MAX_TOKENS = 4000;        // 批量生成需要的max_tokens
+
+        // ============ 状态 ============
+        let currentDifficulty = 'short';
+        let currentMode = 'keywords';
+        let currentSentence = null;
+        let answersRevealed = false;
+        let practiceCount = 0;
+        let apiCallCount = 0;
+        let isRefilling = { short: false, medium: false, long: false };
+
+        // 大缓存池：每个难度独立
+        let pool = { short: [], medium: [], long: [] };
+        // 全局去重集合（持久化到localStorage）
+        let usedSet = new Set(JSON.parse(localStorage.getItem('usedSentences') || '[]'));
+
+        // ============ DOM ============
+        const $ = id => document.getElementById(id);
+        const chineseSentenceEl = $('chineseSentence');
+        const englishSentenceEl = $('englishSentence');
+        const hintEl = $('hint');
+        const showAnswerBtn = $('showAnswerBtn');
+        const checkBtn = $('checkBtn');
+        const nextBtn = $('nextBtn');
+        const practiceCountEl = $('practiceCount');
+        const apiCallCountEl = $('apiCallCount');
+        const currentDifficultyEl = $('currentDifficulty');
+        const cacheBadge = $('cacheBadge');
+        const toggleBtn = $('toggleBtn');
+        const apiForm = $('apiForm');
+        const apiKeyInput = $('apiKey');
+        const endpointIdInput = $('endpointId');
+        const baseUrlInput = $('baseUrl');
+        const saveConfigBtn = $('saveConfigBtn');
+        const apiStatusEl = $('apiStatus');
+
+        // ============ 批量生成Prompt ============
+        const batchPrompts = {
+            short: `You are an English teaching assistant for Chinese learners. Generate ${BATCH_SIZE} unique, diverse short English sentences (5-8 words each) for oral practice.
+
+Requirements:
+- Cover various daily topics: greetings, shopping, food, weather, work, study, travel, health, emotions, etc.
+- Each sentence must be a complete, natural English sentence.
+- Include common collocations and useful phrases.
+
+Return ONLY a valid JSON array, no other text:
+[{"zh":"中文翻译","en":"English sentence","kw":["keyword1","keyword2"]}, ...]`,
+
+            medium: `You are an English teaching assistant for Chinese learners. Generate ${BATCH_SIZE} unique, diverse medium-length English sentences (8-12 words each) for oral practice.
+
+Requirements:
+- Cover various topics: opinions, suggestions, experiences, plans, comparisons, etc.
+- Include common phrases, idioms, and collocations.
+- Use natural, conversational English.
+
+Return ONLY a valid JSON array, no other text:
+[{"zh":"中文翻译","en":"English sentence","kw":["keyword1","keyword2"]}, ...]`,
+
+            long: `You are an English teaching assistant for Chinese learners. Generate ${BATCH_SIZE} unique, diverse longer English sentences (12-20 words each) for oral practice.
+
+Requirements:
+- Use complex grammar: conditionals (if/unless), relative clauses (who/which/that), subordinate clauses (although/because/since), inversions, etc.
+- Cover various topics: opinions, advice, experiences, hypothetical situations, etc.
+- Use natural, sophisticated English.
+
+Return ONLY a valid JSON array, no other text:
+[{"zh":"中文翻译","en":"English sentence","kw":["keyword1","keyword2"]}, ...]`
+        };
+
+        // ============ API调用 ============
+        function getApiUrl() {
+            let base = (baseUrlInput.value.trim() || DEFAULT_BASE_URL).replace(/\/$/, '');
+            return `${base}/chat/completions`;
+        }
+
+        async function fetchBatch(difficulty) {
+            const apiKey = apiKeyInput.value.trim();
+            const endpointId = endpointIdInput.value.trim();
+            if (!apiKey || !endpointId) throw new Error('API未配置');
+
+            const resp = await fetch(getApiUrl(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                body: JSON.stringify({
+                    model: endpointId,
+                    messages: [{ role: 'user', content: batchPrompts[difficulty] }],
+                    temperature: 1.2,
+                    max_tokens: MAX_TOKENS
+                })
+            });
+
+            if (!resp.ok) {
+                const err = await resp.json().catch(() => ({}));
+                throw new Error(err.error?.message || `API错误 ${resp.status}`);
+            }
+
+            const data = await resp.json();
+            const raw = data.choices[0].message.content.trim();
+
+            // 提取JSON（AI可能包裹在```json ... ```中）
+            const jsonMatch = raw.match(/\[[\s\S]*\]/);
+            if (!jsonMatch) throw new Error('AI返回格式错误');
+
+            const arr = JSON.parse(jsonMatch[0]);
+            apiCallCount++;
+            apiCallCountEl.textContent = apiCallCount;
+
+            return arr.map(item => ({
+                chinese: item.zh || item.chinese || '',
+                english: item.en || item.english || '',
+                keywords: (item.kw || item.keywords || []).filter(k => k)
+            })).filter(s => s.chinese && s.english);
+        }
+
+        // ============ 缓存管理 ============
+        function saveUsedSet() {
+            // 只保留最近500条，防止localStorage过大
+            if (usedSet.size > 500) {
+                const arr = Array.from(usedSet);
+                usedSet = new Set(arr.slice(-500));
+            }
+            localStorage.setItem('usedSentences', JSON.stringify([...usedSet]));
+        }
+
+        function updateBadge() {
+            const n = pool[currentDifficulty].length;
+            cacheBadge.textContent = `缓存: ${n}`;
+            cacheBadge.style.background = n > REFILL_THRESHOLD ? '#e8f5e9' : n > 0 ? '#fff8e1' : '#ffebee';
+            cacheBadge.style.color = n > REFILL_THRESHOLD ? '#4caf50' : n > 0 ? '#ff9800' : '#f44336';
+        }
+
+        // 后台静默补充缓存
+        async function refillPool(difficulty) {
+            if (isRefilling[difficulty]) return;
+            if (pool[difficulty].length >= REFILL_THRESHOLD) return;
+
+            isRefilling[difficulty] = true;
+            updateBadge();
+
+            try {
+                const batch = await fetchBatch(difficulty);
+
+                // 去重：过滤掉已经用过的
+                const fresh = batch.filter(s => !usedSet.has(s.chinese));
+                pool[difficulty].push(...fresh);
+
+                // 打乱顺序
+                shuffleArray(pool[difficulty]);
+
+                console.log(`[缓存] ${difficulty}: 补充 ${fresh.length} 句，当前共 ${pool[difficulty].length} 句`);
+            } catch (e) {
+                console.error(`[缓存] ${difficulty} 补充失败:`, e.message);
+            } finally {
+                isRefilling[difficulty] = false;
+                updateBadge();
+            }
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        // ============ 核心功能 ============
+        function nextSentence() {
+            const cache = pool[currentDifficulty];
+
+            if (cache.length === 0) {
+                // 缓存空了（极端情况），显示提示
+                hintEl.textContent = '⏳ 缓存正在补充中，请稍等几秒...';
+                hintEl.style.color = '#ff9800';
+                return;
+            }
+
+            // 从缓存取一句
+            currentSentence = cache.shift();
+            usedSet.add(currentSentence.chinese);
+            saveUsedSet();
+            answersRevealed = false;
+
+            // 显示
+            chineseSentenceEl.textContent = currentSentence.chinese;
+            renderEnglish(currentSentence);
+            hintEl.textContent = '💡 开始练习吧！';
+            hintEl.style.color = '#4caf50';
+
+            showAnswerBtn.textContent = '显示答案';
+            showAnswerBtn.classList.remove('btn-success');
+            showAnswerBtn.classList.add('btn-secondary');
+
+            practiceCount++;
+            practiceCountEl.textContent = practiceCount;
+            updateBadge();
+
+            // 后台静默补充（当缓存低于阈值时）
+            if (cache.length < REFILL_THRESHOLD) {
+                refillPool(currentDifficulty);
+            }
+        }
+
+        // ============ 渲染 ============
+        function renderEnglish(sentence) {
+            englishSentenceEl.innerHTML = '';
+            const words = sentence.english.split(' ');
+
+            words.forEach((word, i) => {
+                const clean = word.replace(/[.,!?;:'"]/g, '').toLowerCase();
+                const isKw = sentence.keywords.some(k => clean === k.toLowerCase() || word.toLowerCase().includes(k.toLowerCase()));
+                const span = document.createElement('span');
+
+                switch (currentMode) {
+                    case 'keywords':
+                        if (isKw) {
+                            span.className = 'word hidden';
+                            span.textContent = word;
+                            span.dataset.answer = word;
+                            span.onclick = () => span.classList.add('revealed');
+                        } else {
+                            span.className = 'word visible';
+                            span.textContent = word;
+                        }
+                        break;
+                    case 'partial':
+                        if (Math.random() < 0.5) {
+                            span.innerHTML = `<input type="text" class="input-blank" data-answer="${word}" placeholder="?">`;
+                        } else {
+                            span.className = 'word visible';
+                            span.textContent = word;
+                        }
+                        break;
+                    case 'full':
+                        span.innerHTML = `<input type="text" class="input-blank" data-answer="${word}" placeholder="?">`;
+                        break;
+                    case 'hidden':
+                        span.className = 'word hidden';
+                        span.textContent = word;
+                        span.dataset.answer = word;
+                        span.onclick = () => span.classList.add('revealed');
+                        break;
+                }
+
+                englishSentenceEl.appendChild(span);
+                if (i < words.length - 1) englishSentenceEl.appendChild(document.createTextNode(' '));
+            });
+        }
+
+        function toggleAnswers() {
+            if (answersRevealed) {
+                renderEnglish(currentSentence);
+                answersRevealed = false;
+                showAnswerBtn.textContent = '显示答案';
+                showAnswerBtn.classList.remove('btn-success');
+                showAnswerBtn.classList.add('btn-secondary');
+            } else {
+                englishSentenceEl.querySelectorAll('.word.hidden').forEach(w => w.classList.add('revealed'));
+                englishSentenceEl.querySelectorAll('.input-blank').forEach(inp => {
+                    inp.value = inp.dataset.answer;
+                    inp.classList.add('correct');
+                    inp.disabled = true;
+                });
+                answersRevealed = true;
+                showAnswerBtn.textContent = '隐藏答案';
+                showAnswerBtn.classList.remove('btn-secondary');
+                showAnswerBtn.classList.add('btn-success');
+            }
+        }
+
+        function checkAnswers() {
+            const inputs = englishSentenceEl.querySelectorAll('.input-blank');
+            if (inputs.length === 0) return;
+            let ok = true;
+            inputs.forEach(inp => {
+                const match = inp.value.trim().toLowerCase() === inp.dataset.answer.toLowerCase();
+                inp.classList.add(match ? 'correct' : 'incorrect');
+                inp.classList.remove(match ? 'incorrect' : 'correct');
+                if (!match) ok = false;
+            });
+            hintEl.textContent = ok ? '✅ 太棒了！全部正确！' : '❌ 还有错误，再试试或查看答案';
+            hintEl.style.color = ok ? '#4caf50' : '#f44336';
+        }
+
+        // ============ 配置 ============
+        function loadConfig() {
+            try {
+                const c = JSON.parse(localStorage.getItem('doubaoApiConfig') || '{}');
+                apiKeyInput.value = c.apiKey || '';
+                endpointIdInput.value = c.endpointId || '';
+                baseUrlInput.value = c.baseUrl || '';
+            } catch(e) {}
+            validateConfig();
+        }
+
+        function saveConfig() {
+            localStorage.setItem('doubaoApiConfig', JSON.stringify({
+                apiKey: apiKeyInput.value.trim(),
+                endpointId: endpointIdInput.value.trim(),
+                baseUrl: baseUrlInput.value.trim()
+            }));
+            validateConfig();
+            // 保存后立即开始填充所有难度
+            startInitialFill();
+        }
+
+        function validateConfig() {
+            const ok = apiKeyInput.value.trim() && endpointIdInput.value.trim();
+            apiStatusEl.className = `api-status ${ok ? 'success' : 'warning'}`;
+            apiStatusEl.innerHTML = ok ? '✅ 配置成功！系统将自动批量缓存句子' : '⚠️ 请先配置豆包API';
+        }
+
+        // ============ 初始化填充 ============
+        async function startInitialFill() {
+            // 并行填充三个难度
+            await Promise.allSettled([
+                refillPool('short'),
+                refillPool('medium'),
+                refillPool('long')
+            ]);
+            // 填充完成后，如果当前难度有缓存，自动显示第一句
+            if (pool[currentDifficulty].length > 0 && !currentSentence) {
+                nextSentence();
+            }
+        }
+
+        // ============ 事件绑定 ============
+        function setupEvents() {
+            toggleBtn.onclick = () => { apiForm.classList.toggle('show'); toggleBtn.classList.toggle('open'); };
+            saveConfigBtn.onclick = saveConfig;
+
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentDifficulty = btn.dataset.difficulty;
+                    currentDifficultyEl.textContent = { short: '短句', medium: '中句', long: '长句' }[currentDifficulty];
+                    updateBadge();
+                    // 如果缓存不足，后台补充
+                    if (pool[currentDifficulty].length < REFILL_THRESHOLD) {
+                        refillPool(currentDifficulty);
+                    }
+                };
+            });
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.onclick = () => {
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentMode = btn.dataset.mode;
+                    if (currentSentence) renderEnglish(currentSentence);
+                };
+            });
+
+            showAnswerBtn.onclick = toggleAnswers;
+            checkBtn.onclick = checkAnswers;
+            nextBtn.onclick = nextSentence;
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Enter') nextSentence();
+            });
+        }
+
+        // ============ 启动 ============
+        loadConfig();
+        setupEvents();
+        updateBadge();
+
+        // 如果已配置API，立即开始批量填充
+        if (apiKeyInput.value.trim() && endpointIdInput.value.trim()) {
+            startInitialFill();
+        }
+
+    })();
+    </script>
+</body>
+</html>

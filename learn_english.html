@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英语口语训练 - 中译英练习</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { text-align: center; color: white; margin-bottom: 20px; font-size: 2em; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .stats-bar {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.5em; font-weight: bold; color: #ffd700; }
+        .controls {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .control-row { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; align-items: center; }
+        .control-label { font-weight: 600; color: #333; min-width: 80px; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-difficulty { background: #e0e0e0; color: #333; }
+        .btn-difficulty.active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-mode { background: #e8f4f8; color: #2c5282; }
+        .btn-mode.active { background: #2c5282; color: white; }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        .btn-secondary { background: #48bb78; color: white; padding: 12px 25px; }
+        .btn-secondary:hover { background: #38a169; }
+        .btn-check { background: #ed8936; color: white; padding: 12px 25px; }
+        .btn-check:hover { background: #dd6b20; }
+        .practice-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-height: 300px;
+        }
+        .chinese-text {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #fff8e1;
+            border-radius: 15px;
+            border-left: 4px solid #ffc107;
+            line-height: 1.8;
+        }
+        .english-text {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f0f4f8;
+            border-radius: 15px;
+            border-left: 4px solid #667eea;
+            line-height: 2.2;
+            font-family: 'Georgia', serif;
+        }
+        /* 输入框样式 */
+        .blank-input {
+            display: inline-block;
+            min-width: 70px;
+            max-width: 120px;
+            padding: 4px 8px;
+            margin: 0 2px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            background: white;
+            text-align: center;
+            font-size: 0.95em;
+            font-family: 'Georgia', serif;
+            outline: none;
+            transition: all 0.3s ease;
+            vertical-align: middle;
+        }
+        .blank-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        .blank-input.correct {
+            border-color: #48bb78;
+            background: #f0fff4;
+            color: #48bb78;
+            font-weight: 600;
+        }
+        .blank-input.wrong {
+            border-color: #f56565;
+            background: #fff5f5;
+            color: #f56565;
+        }
+        .blank-input.hint {
+            border-color: #ed8936;
+            background: #fffaf0;
+        }
+        /* 显示答案的样式 */
+        .word-display {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+        .word-correct {
+            color: #48bb78;
+            font-weight: 600;
+        }
+        .word-wrong {
+            color: #f56565;
+            text-decoration: line-through;
+        }
+        .word-answer {
+            color: #667eea;
+            font-weight: 600;
+        }
+        .action-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+        .tag {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            margin-right: 10px;
+        }
+        .tag-diff { background: #e6fffa; color: #319795; }
+        .tag-wc { background: #fef3c7; color: #d97706; }
+        .result-bar {
+            text-align: center;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        .result-bar.good { background: #f0fff4; color: #48bb78; }
+        .result-bar.bad { background: #fff5f5; color: #f56565; }
+        .welcome-message { text-align: center; padding: 40px 20px; color: #666; }
+        .welcome-message h2 { color: #667eea; margin-bottom: 20px; }
+        .feature-list { text-align: left; max-width: 500px; margin: 20px auto; }
+        .feature-list li { margin: 8px 0; color: #555; }
+        .loading { text-align: center; padding: 60px; color: #999; font-size: 1.2em; }
+        .hint-text {
+            color: #718096;
+            font-size: 0.9em;
+            margin-top: 10px;
+            text-align: center;
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 1.6em; }
+            .control-row { flex-direction: column; align-items: flex-start; }
+            .blank-input { min-width: 60px; max-width: 100px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 英语口语训练 - 中译英练习</h1>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div>总句子数</div>
+                <div class="stat-value" id="totalCount">-</div>
+            </div>
+            <div class="stat-item">
+                <div>剩余未练习</div>
+                <div class="stat-value" id="remainingCount">-</div>
+            </div>
+            <div class="stat-item">
+                <div>已练习</div>
+                <div class="stat-value" id="usedCount">0</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-row">
+                <span class="control-label">难度：</span>
+                <div class="btn-group">
+                    <button class="btn-difficulty active" data-difficulty="all">全部</button>
+                    <button class="btn-difficulty" data-difficulty="short">短句 (4-8词)</button>
+                    <button class="btn-difficulty" data-difficulty="medium">中等 (9-14词)</button>
+                    <button class="btn-difficulty" data-difficulty="long">长句 (15+词)</button>
+                </div>
+            </div>
+            
+            <div class="control-row">
+                <span class="control-label">模式：</span>
+                <div class="btn-group">
+                    <button class="btn-mode active" data-mode="partial">部分填空</button>
+                    <button class="btn-mode" data-mode="full">全部填空</button>
+                    <button class="btn-mode" data-mode="hidden">完全隐藏</button>
+                </div>
+            </div>
+            
+            <div class="control-row" style="justify-content: center; margin-top: 20px;">
+                <button class="btn-primary" onclick="generateSentence()">🎲 生成新句子</button>
+            </div>
+        </div>
+        
+        <div class="practice-area" id="practiceArea">
+            <div class="loading">正在加载数据...</div>
+        </div>
+    </div>
+
+<script>
+// 状态
+let usedIds = new Set();
+let currentDifficulty = 'all';
+let currentMode = 'partial';
+let currentAnswers = []; // 存储当前句子的答案
+
+// 初始化
+(function init() {
+    try {
+        const saved = localStorage.getItem('usedIds');
+        if (saved) usedIds = new Set(JSON.parse(saved));
+        
+        document.getElementById('totalCount').textContent = SENTENCES.length;
+        document.getElementById('remainingCount').textContent = SENTENCES.length - usedIds.size;
+        document.getElementById('usedCount').textContent = usedIds.size;
+        
+        const short = SENTENCES.filter(s => s.difficulty === 'short').length;
+        const med = SENTENCES.filter(s => s.difficulty === 'medium').length;
+        const lng = SENTENCES.filter(s => s.difficulty === 'long').length;
+        
+        document.getElementById('practiceArea').innerHTML = `
+            <div class="welcome-message">
+                <h2>欢迎使用中译英口语训练工具</h2>
+                <p>数据来源: Tatoeba 中英对照句子库</p>
+                <ul class="feature-list">
+                    <li>📚 共 <b>${SENTENCES.length}</b> 个中英对照句子</li>
+                    <li>🟢 短句 ${short} | 🟡 中等 ${med} | 🔴 长句 ${lng}</li>
+                    <li>⌨ 输入练习：在空格处输入单词练习拼写</li>
+                    <li>✅ 实时验证：自动检查输入是否正确</li>
+                    <li>🎯 智能挖空：每句均衡挖空约35%</li>
+                </ul>
+                <p style="margin-top: 30px; color: #999;">点击"生成新句子"开始练习</p>
+            </div>
+        `;
+    } catch(e) {
+        document.getElementById('practiceArea').innerHTML = '<div class="loading">数据加载失败，请刷新重试</div>';
+    }
+})();
+
+function generateSentence() {
+    let available = SENTENCES.filter(s => !usedIds.has(s.id));
+    
+    if (currentDifficulty !== 'all') {
+        available = available.filter(s => s.difficulty === currentDifficulty);
+    }
+    
+    if (available.length === 0) {
+        if (confirm('所有符合条件的句子都已练习过！是否重置进度？')) {
+            usedIds.clear();
+            localStorage.removeItem('usedIds');
+            available = SENTENCES.filter(s => currentDifficulty === 'all' || s.difficulty === currentDifficulty);
+        } else return;
+    }
+    
+    const sentence = available[Math.floor(Math.random() * available.length)];
+    usedIds.add(sentence.id);
+    localStorage.setItem('usedIds', JSON.stringify([...usedIds]));
+    
+    document.getElementById('usedCount').textContent = usedIds.size;
+    document.getElementById('remainingCount').textContent = SENTENCES.length - usedIds.size;
+    
+    const diffLabel = {short: '短句', medium: '中等', long: '长句'};
+    
+    const area = document.getElementById('practiceArea');
+    const blanksHtml = createBlanks(sentence.en, currentMode);
+    
+    area.innerHTML = `
+        <div>
+            <span class="tag tag-diff">${diffLabel[sentence.difficulty]}</span>
+            <span class="tag tag-wc">${sentence.wc} 个单词</span>
+        </div>
+        <div class="chinese-text">${sentence.cn}</div>
+        <div class="english-text" id="englishArea">${blanksHtml}</div>
+        <div class="hint-text">💡 在空格处输入单词，按 Tab 跳到下一个，按 Enter 检查答案</div>
+        <div id="resultArea"></div>
+        <div class="action-buttons">
+            <button class="btn-check" onclick="checkAnswers()">✅ 检查答案</button>
+            <button class="btn-secondary" onclick="revealAll()">👁️ 显示答案</button>
+            <button class="btn-primary" onclick="generateSentence()">🎲 下一个</button>
+        </div>
+    `;
+    
+    // 自动聚焦第一个输入框
+    const firstInput = document.querySelector('.blank-input');
+    if (firstInput) firstInput.focus();
+}
+
+function createBlanks(text, mode) {
+    const words = text.split(/\s+/);
+    currentAnswers = [];
+    
+    // 清理标点符号的函数
+    const cleanWord = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+    
+    // 决定哪些词需要挖空
+    let blankIndices = [];
+    
+    if (mode === 'hidden' || mode === 'full') {
+        // 全部挖空
+        blankIndices = words.map((_, i) => i);
+    } else {
+        // 部分挖空：均衡选择约35%的词
+        // 过滤掉太短的词（1-2个字母）作为候选
+        const candidates = words.map((w, i) => ({word: w, index: i}))
+                                .filter(item => cleanWord(item.word).length >= 2);
+        
+        // 计算需要挖空的数量（约35%）
+        const targetCount = Math.max(2, Math.round(words.length * 0.35));
+        
+        // 随机选择
+        const shuffled = candidates.sort(() => Math.random() - 0.5);
+        blankIndices = shuffled.slice(0, targetCount).map(item => item.index);
+        blankIndices.sort((a, b) => a - b); // 按顺序排列
+    }
+    
+    // 生成HTML
+    return words.map((word, i) => {
+        const isBlank = blankIndices.includes(i);
+        if (isBlank) {
+            currentAnswers.push({index: i, word: word, clean: cleanWord(word)});
+            const width = Math.max(60, word.length * 10 + 20);
+            return `<input type="text" class="blank-input" data-index="${i}" data-answer="${word}" style="width: ${width}px" onkeydown="handleKeydown(event, this)" oninput="handleInput(this)">`;
+        }
+        return `<span class="word-display">${word}</span>`;
+    }).join(' ');
+}
+
+function handleKeydown(event, input) {
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        checkAnswers();
+    } else if (event.key === 'Tab') {
+        // 默认Tab行为会跳到下一个输入框
+    }
+}
+
+function handleInput(input) {
+    // 实时提示
+    const answer = input.dataset.answer.toLowerCase().replace(/[^a-z]/g, '');
+    const value = input.value.toLowerCase().replace(/[^a-z]/g, '');
+    
+    input.classList.remove('correct', 'wrong', 'hint');
+    
+    if (value === '') {
+        return; // 空的不管
+    }
+    
+    if (value === answer) {
+        input.classList.add('correct');
+    } else if (answer.startsWith(value)) {
+        input.classList.add('hint'); // 输入正确但未完成
+    } else {
+        input.classList.add('wrong');
+    }
+}
+
+function checkAnswers() {
+    const inputs = document.querySelectorAll('.blank-input');
+    let correct = 0;
+    let total = inputs.length;
+    
+    inputs.forEach(input => {
+        const answer = input.dataset.answer.toLowerCase().replace(/[^a-z]/g, '');
+        const value = input.value.toLowerCase().replace(/[^a-z]/g, '');
+        
+        input.classList.remove('correct', 'wrong', 'hint');
+        
+        if (value === answer) {
+            input.classList.add('correct');
+            correct++;
+        } else {
+            input.classList.add('wrong');
+        }
+    });
+    
+    // 显示结果
+    const resultArea = document.getElementById('resultArea');
+    const percent = Math.round(correct / total * 100);
+    
+    if (correct === total) {
+        resultArea.innerHTML = `<div class="result-bar good">🎉 完美！全部正确！</div>`;
+    } else {
+        resultArea.innerHTML = `<div class="result-bar bad">正确 ${correct}/${total} (${percent}%)</div>`;
+    }
+}
+
+function revealAll() {
+    const inputs = document.querySelectorAll('.blank-input');
+    
+    inputs.forEach(input => {
+        const answer = input.dataset.answer;
+        const value = input.value.toLowerCase().replace(/[^a-z]/g, '');
+        const answerClean = answer.toLowerCase().replace(/[^a-z]/g, '');
+        
+        input.classList.remove('correct', 'wrong', 'hint');
+        
+        if (value === answerClean) {
+            input.classList.add('correct');
+        } else {
+            // 显示正确答案
+            input.value = answer;
+            input.classList.add('wrong');
+        }
+    });
+    
+    // 显示结果
+    const resultArea = document.getElementById('resultArea');
+    resultArea.innerHTML = `<div class="result-bar bad">已显示答案</div>`;
+}
+
+document.querySelectorAll('.btn-difficulty').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-difficulty').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDifficulty = btn.dataset.difficulty;
+    });
+});
+
+document.querySelectorAll('.btn-mode').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+    });
+});
+</script>
+<script src="data.js"></script>
+</body>
+</html>
